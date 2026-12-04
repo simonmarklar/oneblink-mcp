@@ -128,7 +128,21 @@ type Call = {
   body?: unknown
 }
 
-type Outcome = { status: ProbeResult['status']; body: unknown }
+type Outcome = {
+  status: ProbeResult['status']
+  body: unknown
+  /** Error name and code for a network error. Never the message, which can echo the URL. */
+  detail?: string
+}
+
+function describeError(error: unknown): string {
+  const name = error instanceof Error ? error.name : 'Error'
+  const cause =
+    error instanceof Error && error.cause && typeof error.cause === 'object'
+      ? (error.cause as { code?: unknown }).code
+      : undefined
+  return typeof cause === 'string' ? `${name} (${cause})` : name
+}
 
 async function send(
   origin: string,
@@ -155,8 +169,12 @@ async function send(
       body = undefined
     }
     return { status: response.status, body }
-  } catch {
-    return { status: 'network error', body: undefined }
+  } catch (error) {
+    return {
+      status: 'network error',
+      body: undefined,
+      detail: describeError(error),
+    }
   }
 }
 
@@ -175,7 +193,7 @@ function result(
     tokenType,
     status: outcome.status,
     conclusion: conclusionFor(outcome.status),
-    extra,
+    extra: outcome.detail ? { Error: outcome.detail, ...extra } : extra,
   }
 }
 
