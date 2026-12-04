@@ -1,0 +1,22 @@
+# Authentication findings
+
+Record what the proof of concept shows about the LCS Cognito pool. Fill in the result and date for each item after testing against the test pool. Items marked "Known" come from the pool's public discovery document.
+
+| Question                                                                                                          | Result     | Notes                                                                                                                                                                                  |
+| ----------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Does the pool advertise dynamic client registration or client ID metadata documents?                              | Known: no  | The discovery document has no `registration_endpoint` and no `client_id_metadata_document_supported`. Clients that need either cannot self-register.                                   |
+| Does the pool support PKCE `S256`?                                                                                | Known: yes | Listed in `code_challenge_methods_supported`.                                                                                                                                          |
+| Does the pool's sign-in honour the `resource` parameter (access token `aud` set to the MCP URL)?                  | Not tested | Send `resource=<McpServerUrl>` to `/oauth2/authorize` and inspect the access token. Cognito supports this only with managed login. If it fails, tokens cannot be bound to this server. |
+| Does the authorization response include the `iss` parameter?                                                      | Not tested | The MCP spec lets clients validate it. The discovery document does not advertise `authorization_response_iss_parameter_supported`.                                                     |
+| Which MCP clients accept a static client ID?                                                                      | Not tested | List each client, how the client ID is entered, and whether sign-in completed.                                                                                                         |
+| Which MCP clients need dynamic registration and fail without it?                                                  | Not tested |                                                                                                                                                                                        |
+| Does the LCS API accept the access token, and does it limit data to the user's organisations without extra input? | Not tested | Call an LCS API with the token. Try an `organisationId` the user does not belong to.                                                                                                   |
+| What does the token contain that identifies the user's organisations?                                             | Not tested | Decode a test token and list the claims. Do not paste real tokens into documents.                                                                                                      |
+| Which pool settings would need to change to allow any-client support?                                             | Not tested | Likely candidates: managed login, client ID metadata documents, dynamic registration.                                                                                                  |
+
+## Known gaps in this proof of concept
+
+- **Token forwarding.** When tools are added, the server will send the user's own token to the LCS API. The MCP specification forbids passing client tokens through to other services. The alternative is for this server to act as its own authorization server and keep the pool's tokens server-side.
+- **No audience binding.** Unless the `resource` test above passes, the server relies on an allow-list of app client IDs. A token for an allowed client is accepted by any server that trusts that client.
+- **Public endpoint.** The Lambda Function URL is open to the internet by design. Reserved concurrency caps the cost of abuse. Unauthenticated calls still run the function.
+- **Pre-registered clients only.** Each new MCP client needs a manual app client or callback URL change in the LCS pool.
