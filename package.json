@@ -1,0 +1,39 @@
+{
+  "name": "oneblink-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for the OneBlink LCS, deployed with AWS CDK",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "synth": "cdk synth",
+    "deploy": "cdk deploy",
+    "verify": "npm run build && npm run lint && npm run format:check && npm test && npm run synth"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "aws-cdk-lib": "^2.278.0",
+    "aws-jwt-verify": "^5.2.1",
+    "constructs": "^10.8.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/aws-lambda": "^8.10.164",
+    "@types/node": "^24.19.4",
+    "aws-cdk": "^2.1149.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "private": true
+}

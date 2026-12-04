@@ -1,0 +1,12 @@
+{
+  "app": "npx tsx bin/oneblink-mcp.ts",
+  "watch": {
+    "include": ["**"],
+    "exclude": ["README.md", "cdk*.json", "node_modules", "test", "cdk.out"]
+  },
+  "context": {
+    "userPoolId": "ap-southeast-2_AfFQWsYIH",
+    "allowedClientIds": "",
+    "scopes": "openid"
+  }
+}
