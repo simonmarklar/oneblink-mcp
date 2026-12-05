@@ -12,19 +12,19 @@ All SDK classes extend one base class, `OneBlinkAPI` (`src/lib/one-blink-api.ts`
 
 The JWT comes from `generateBearerToken()` (`src/lib/generate-jwt.ts`). It is not a Cognito token. The SDK signs it locally with HS256 using the developer key's secret:
 
-| Claim | Value |
-| --- | --- |
-| `iss` | the developer key's access key |
-| `sub` | optional username (used for Jobs and form URLs) |
+| Claim             | Value                                                     |
+| ----------------- | --------------------------------------------------------- |
+| `iss`             | the developer key's access key                            |
+| `sub`             | optional username (used for Jobs and form URLs)           |
 | `oneblink:access` | optional scoped grant (used for pre-authorised form URLs) |
-| `exp` | 5 minutes (8 hours for form URLs) |
+| `exp`             | 5 minutes (8 hours for form URLs)                         |
 
 So the SDK is a thin typed wrapper over REST. Removing the keys means replacing one function (`generateBearerToken`) with "use the caller's Cognito token". There is no request signing, no SigV4 and no other auth layer in the SDK itself.
 
 Hosts are fixed in `src/lib/tenant-configuration.ts` and chosen by `ONEBLINK_SDK_ENVIRONMENT=test`:
 
-| Tenant | Test API origin | Production API origin |
-| --- | --- | --- |
+| Tenant                    | Test API origin                   | Production API origin        |
+| ------------------------- | --------------------------------- | ---------------------------- |
 | OneBlink (ap-southeast-2) | `https://auth-api.test.blinkm.io` | `https://auth-api.blinkm.io` |
 
 The same file lists the Cognito issuer for each tenant. The test issuer is the user pool whose ID appears in that file under `ONEBLINK.test.jwtIssuer`. Confirm it matches this server's `USER_POOL_ID` before relying on it (**Unverified**).
@@ -35,35 +35,35 @@ Paths below are taken from the SDK source. "Skill" marks paths the plugin docume
 
 ### Tier 1: reads
 
-| Tool | Method and path | Parameters | Notes |
-| --- | --- | --- | --- |
-| `search_forms` | `GET /v2/forms` | `formsAppEnvironmentId`, `formsAppId`, `name`, `isAuthenticated`, `limit`, `offset` | Result `{forms, meta}`. The SDK defaults `limit` to 200. |
-| `get_form` | `GET /v2/forms/{formId}?injectForms=false` | `injectForms` | The skill's Console calls use `GET /forms/{id}`. The SDK uses `/v2`. |
-| `search_submissions` | `GET /form-submission-meta` | `formId` (required), `externalId`, `submissionDateFrom`, `submissionDateTo`, `isValid`, `submissionTitle`, `limit`, `offset` | Result `{formSubmissionMeta, meta}`. No total count. Page with `meta.nextOffset`. |
-| `get_submission_meta` | `GET /form-submission-meta/{submissionId}` | | |
-| `get_submission_data` | `GET /storage/forms/{formId}/submissions/{submissionId}` | optional `versionId`, optional `asSubmitted=true` | See section 3. Returns JSON. A 403 means "not available", and the SDK maps it to `undefined`. |
-| `get_forms_app` | `GET /forms-apps/{id}` | | |
-| `search_environments` | `GET /forms-app-environments` | `organisationId`, `limit`, `offset` | |
-| `search_form_element_lists` | `GET /form-element-options/dynamic` | `organisationId` (required), `limit`, `offset` | Response key is `formElementDynamicOptionSets`. The SDK renames it to `formElementLists`. |
-| `search_form_element_lookups` | `GET /form-element-lookups`, `GET /form-element-lookups/{id}` | `limit`, `offset`, `organisationId` | |
-| `search_email_templates` | `GET /email-templates`, `GET /email-templates/{id}` | `workspaceId` | |
-| `search_jobs` | `GET /jobs` | `username`, `formId`, `externalId`, `isSubmitted`, `limit`, `offset` | Result `{jobs}`. |
-| `search_approvals` | `GET /forms-apps/{formsAppId}/approvals` | `limit` (max 50, required), `offset` (required), `statuses[]`, date filters, `formApprovalFlowInstanceId` | |
-| `get_approval` | `GET /form-submission-approvals/{id}` | | |
-| `get_approval_flow_instance` | `GET /form-approval-flow-instances/{id}` | | |
-| `list_organisations` | `GET /organisations` | | Result `{organisations}`. Useful for scoping every other call. |
+| Tool                          | Method and path                                               | Parameters                                                                                                                   | Notes                                                                                         |
+| ----------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `search_forms`                | `GET /v2/forms`                                               | `formsAppEnvironmentId`, `formsAppId`, `name`, `isAuthenticated`, `limit`, `offset`                                          | Result `{forms, meta}`. The SDK defaults `limit` to 200.                                      |
+| `get_form`                    | `GET /v2/forms/{formId}?injectForms=false`                    | `injectForms`                                                                                                                | The skill's Console calls use `GET /forms/{id}`. The SDK uses `/v2`.                          |
+| `search_submissions`          | `GET /form-submission-meta`                                   | `formId` (required), `externalId`, `submissionDateFrom`, `submissionDateTo`, `isValid`, `submissionTitle`, `limit`, `offset` | Result `{formSubmissionMeta, meta}`. No total count. Page with `meta.nextOffset`.             |
+| `get_submission_meta`         | `GET /form-submission-meta/{submissionId}`                    |                                                                                                                              |                                                                                               |
+| `get_submission_data`         | `GET /storage/forms/{formId}/submissions/{submissionId}`      | optional `versionId`, optional `asSubmitted=true`                                                                            | See section 3. Returns JSON. A 403 means "not available", and the SDK maps it to `undefined`. |
+| `get_forms_app`               | `GET /forms-apps/{id}`                                        |                                                                                                                              |                                                                                               |
+| `search_environments`         | `GET /forms-app-environments`                                 | `organisationId`, `limit`, `offset`                                                                                          |                                                                                               |
+| `search_form_element_lists`   | `GET /form-element-options/dynamic`                           | `organisationId` (required), `limit`, `offset`                                                                               | Response key is `formElementDynamicOptionSets`. The SDK renames it to `formElementLists`.     |
+| `search_form_element_lookups` | `GET /form-element-lookups`, `GET /form-element-lookups/{id}` | `limit`, `offset`, `organisationId`                                                                                          |                                                                                               |
+| `search_email_templates`      | `GET /email-templates`, `GET /email-templates/{id}`           | `workspaceId`                                                                                                                |                                                                                               |
+| `search_jobs`                 | `GET /jobs`                                                   | `username`, `formId`, `externalId`, `isSubmitted`, `limit`, `offset`                                                         | Result `{jobs}`.                                                                              |
+| `search_approvals`            | `GET /forms-apps/{formsAppId}/approvals`                      | `limit` (max 50, required), `offset` (required), `statuses[]`, date filters, `formApprovalFlowInstanceId`                    |                                                                                               |
+| `get_approval`                | `GET /form-submission-approvals/{id}`                         |                                                                                                                              |                                                                                               |
+| `get_approval_flow_instance`  | `GET /form-approval-flow-instances/{id}`                      |                                                                                                                              |                                                                                               |
+| `list_organisations`          | `GET /organisations`                                          |                                                                                                                              | Result `{organisations}`. Useful for scoping every other call.                                |
 
 Skill-only read paths with no SDK method: `/form-versions?formId=`, `/integrations?organisationId=`, `/form-definitions/{id}`, `/roles`, `/keys`, `/organisations/{id}`. `/integrations` and `/apis` return credential values, so any tool must project names, types and IDs only.
 
 ### Tier 3: writes
 
-| Tool | Method and path | Notes |
-| --- | --- | --- |
-| `create_form` | `POST /forms` | Body is a full form. The SDK validates it with a Joi schema first (`src/lib/forms-schema/`). |
-| `update_form` | `PUT /forms/{id}` (add `?overrideLock=true` only when explicitly requested) | Full object. Needs a prior `GET` for the snapshot. |
-| `copy_form_to_environment` | `POST /forms` (after local transformation) | `migrateForm` uses a separate migration endpoint (`Forms.ts` line ~1135), not inspected in detail. |
-| `create_form_element_list`, `update_...` | `POST /form-element-options/dynamic`, `PUT /form-element-options/dynamic/{id}` | Needs `workspaceIds`. |
-| `create_job` | `POST /jobs` | Without prefill this is a single call. See section 4 for prefill. |
+| Tool                                     | Method and path                                                                | Notes                                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `create_form`                            | `POST /forms`                                                                  | Body is a full form. The SDK validates it with a Joi schema first (`src/lib/forms-schema/`).       |
+| `update_form`                            | `PUT /forms/{id}` (add `?overrideLock=true` only when explicitly requested)    | Full object. Needs a prior `GET` for the snapshot.                                                 |
+| `copy_form_to_environment`               | `POST /forms` (after local transformation)                                     | `migrateForm` uses a separate migration endpoint (`Forms.ts` line ~1135), not inspected in detail. |
+| `create_form_element_list`, `update_...` | `POST /form-element-options/dynamic`, `PUT /form-element-options/dynamic/{id}` | Needs `workspaceIds`.                                                                              |
+| `create_job`                             | `POST /jobs`                                                                   | Without prefill this is a single call. See section 4 for prefill.                                  |
 
 Delete endpoints exist (`DELETE /forms/{id}`, `/jobs/{id}`, and so on). The plan is not to expose them.
 
@@ -80,13 +80,13 @@ with `versionId` or `asSubmitted=true` added as query parameters, and `Cache-Con
 
 ## 4. What does not transfer
 
-| SDK feature | Why it needs a key | Alternative |
-| --- | --- | --- |
-| `generateFormUrl`, `generateSubmissionDataUrl` | Signs a new HS256 JWT locally with the key secret and `oneblink:access` grants. | Drop. A Cognito token cannot mint a scoped form link. |
-| `createJob` with `preFillData` | Uploads prefill JSON through the storage upload protocol first (`OneBlinkUploader`), then posts the job. | Defer. Ship `create_job` without prefill, or reimplement the upload after reading `OneBlinkUploader.js`. |
-| Attachments upload, email attachments | Same storage upload protocol. | Out of scope. |
-| `generate-jwt` for app users, `FormsApps.verifyJWT` | Uses key secret and the tenant JWKS. | Not needed for these tools. |
-| PDF generation (`PDF.ts`, POST endpoints) | Not inspected in detail. | Read `PDF.ts` before deciding. |
+| SDK feature                                         | Why it needs a key                                                                                       | Alternative                                                                                              |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `generateFormUrl`, `generateSubmissionDataUrl`      | Signs a new HS256 JWT locally with the key secret and `oneblink:access` grants.                          | Drop. A Cognito token cannot mint a scoped form link.                                                    |
+| `createJob` with `preFillData`                      | Uploads prefill JSON through the storage upload protocol first (`OneBlinkUploader`), then posts the job. | Defer. Ship `create_job` without prefill, or reimplement the upload after reading `OneBlinkUploader.js`. |
+| Attachments upload, email attachments               | Same storage upload protocol.                                                                            | Out of scope.                                                                                            |
+| `generate-jwt` for app users, `FormsApps.verifyJWT` | Uses key secret and the tenant JWKS.                                                                     | Not needed for these tools.                                                                              |
+| PDF generation (`PDF.ts`, POST endpoints)           | Not inspected in detail.                                                                                 | Read `PDF.ts` before deciding.                                                                           |
 
 Client-side validation can stay. `src/lib/forms-schema` and `forms-validation` are plain Joi code with no key dependency. Either import them from the published package (it brings other dependencies) or vendor the needed modules. The package is MIT licensed.
 
