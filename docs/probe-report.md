@@ -1,6 +1,6 @@
 # Probe report: OneBlink raw API client
 
-Template. The maintainer runs `npm run probe` (see `scripts/probe.ts`) and records the results here. Never record token values, secrets or submission content.
+The maintainer runs `npm run probe:setup` once, then `npm run probe:all`. `probe:all` logs in to Cognito, runs the probes and rewrites the block between the `probe-results` markers under Results. Text outside the markers is manual and is never touched. The manual `npm run probe` path (see `scripts/probe.ts`) still works, and its fragments can be pasted into the template sections. Never record token values, secrets or submission content.
 
 ## Decisions
 
@@ -21,7 +21,10 @@ The OneBlink API is a resource the caller's token was issued for. The probes bel
 
 ## Results
 
-Each probe records the HTTP status, token type and conclusion. Paste the fragment printed by the harness.
+Each probe records the HTTP status, token type and conclusion. The generated block comes first. The template sections below it are for manual notes.
+
+<!-- probe-results:start -->
+<!-- probe-results:end -->
 
 ### Probe 1: `GET /organisations` with access token, then ID token
 
