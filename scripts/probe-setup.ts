@@ -59,6 +59,13 @@ export const FIELDS: readonly Field[] = [
     required: false,
   },
   {
+    key: 'PROBE_REDIRECT_PORT',
+    label:
+      'Loopback port in the registered callback URL (default 8976, so register http://localhost:8976/callback)',
+    feeds: 'login',
+    required: false,
+  },
+  {
     key: 'PROBE_COGNITO_DOMAIN',
     label:
       'Cognito hosted domain (only if discovery lacks authorization_endpoint)',
@@ -119,6 +126,7 @@ async function main(): Promise<void> {
   setDefault('PROBE_USER_POOL_ID', cdk.userPoolId, 'cdk.json')
   setDefault('PROBE_APP_CLIENT_ID', cdk.allowedClientIds[0], 'cdk.json')
   setDefault('PROBE_REDIRECT_HOST', 'localhost', 'default')
+  setDefault('PROBE_REDIRECT_PORT', '8976', 'default')
 
   const stack = await fetchStackOutputs(DEFAULT_STACK_NAME)
   if (stack?.mcpServerUrl) {

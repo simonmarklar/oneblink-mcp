@@ -47,19 +47,31 @@ export function deriveSummary(input: ReportInput): string[] {
   }
 
   const p6 = find(results, (r) => r.probe === 6 && r.title.startsWith('Create'))
-  const yesNo = (ran: boolean, yes: boolean): string =>
-    !ran ? 'not run' : yes ? 'yes' : 'no'
+  const yesNo = (
+    ran: boolean,
+    yes: boolean,
+    relevant: readonly ProbeResult[],
+  ): string =>
+    !ran
+      ? 'not run'
+      : yes
+        ? 'yes'
+        : relevant.some((r) => r.status === null)
+          ? 'inconclusive (request failed)'
+          : 'no'
 
   return [
     `- Scoping_Enforced: ${p5.length === 0 ? 'not run' : scoping}`,
-    `- Probe 1 or Probe 4 rejected the access token (stop all later tasks if yes): ${yesNo(ranAuth, rejectedAny)}`,
+    `- Probe 1 or Probe 4 rejected the access token (stop all later tasks if yes): ${yesNo(ranAuth, rejectedAny, [...p1, ...p4])}`,
     `- Probe 3 accepted the access token for submission data (task 10 runs only if yes): ${yesNo(
       p3.length > 0,
       p3.some((r) => isAccepted(r.status)),
+      p3,
     )}`,
     `- Probe 6 accepted the access token for writes (task 12 runs only if yes): ${yesNo(
       p6.length > 0,
       p6.some((r) => isAccepted(r.status)),
+      p6,
     )}`,
   ]
 }

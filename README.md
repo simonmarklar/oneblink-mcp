@@ -51,13 +51,13 @@ Prerequisites: `npm ci`, a Cognito app client for the Console/LCS with a loopbac
 
 Flags go after `--`:
 
-| Flag              | Effect                                                        |
-| ----------------- | ------------------------------------------------------------- |
-| `--probes 1,2,3`  | Run only these probes                                         |
-| `--approve-write` | Also run Probe 6 (writes a throwaway `TEST-` form). See below |
-| `--no-report`     | Do not update `docs/probe-report.md`                          |
-| `--no-open`       | Print the login URL without opening a browser                 |
-| `--port 8123`     | Use a fixed loopback port instead of a random one             |
+| Flag              | Effect                                                             |
+| ----------------- | ------------------------------------------------------------------ |
+| `--probes 1,2,3`  | Run only these probes                                              |
+| `--approve-write` | Also run Probe 6 (writes a throwaway `TEST-` form). See below      |
+| `--no-report`     | Do not update `docs/probe-report.md`                               |
+| `--no-open`       | Print the login URL without opening a browser                      |
+| `--port 8123`     | Override the loopback port (default 8976 or `PROBE_REDIRECT_PORT`) |
 
 The command is the same in every shell:
 
@@ -72,7 +72,7 @@ Where things are stored:
 - Real environment variables override `.env.probe`. Setting `PROBE_ACCESS_TOKEN`, `PROBE_ID_TOKEN` or `PROBE_APP_ACCESS_TOKEN` skips the matching login. PowerShell: `$env:PROBE_ACCESS_TOKEN = '...'`. bash: `export PROBE_ACCESS_TOKEN=...`.
 - If login fails in an interactive terminal, the script offers a hidden prompt to paste a token.
 
-Callback URL requirement: the app client must have the exact loopback redirect URI registered, for example `http://localhost:<port>/callback`. The runbook says Cognito accepts loopback URLs with any port. Set `PROBE_REDIRECT_HOST` to `127.0.0.1` if that is the host you registered.
+Callback URL requirement: the app client must have the exact loopback redirect URI registered, by default `http://localhost:8976/callback`. Change the port with `PROBE_REDIRECT_PORT` or `--port`. Cognito matches callback URLs exactly, so a random port would not match. Set `PROBE_REDIRECT_HOST` to `127.0.0.1` if that is the host you registered.
 
 Probe 6 writes to the live API. It runs only with `--approve-write`, and only after the maintainer has explicitly approved it. Without the flag `probe:all` prints that it was skipped.
 

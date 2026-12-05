@@ -81,6 +81,9 @@ export function missingSettings(
     need('PROBE_USER_POOL_ID')
     need('PROBE_CONSOLE_CLIENT_ID')
   }
+  if (probes.includes(4) && !env.PROBE_APP_ACCESS_TOKEN) {
+    need('PROBE_USER_POOL_ID')
+  }
   if (probes.includes(2) || probes.includes(6)) need('PROBE_ENVIRONMENT_ID')
   if (probes.includes(3)) {
     need('PROBE_FORM_ID')
@@ -112,6 +115,14 @@ export interface RunAllOptions {
   /** Offer a hidden paste prompt when login fails. */
   interactive?: boolean
   now?: () => Date
+}
+
+/** Default loopback port. Register http://localhost:8976/callback on the app client. */
+export const DEFAULT_REDIRECT_PORT = 8976
+
+function parsePort(value: string | undefined): number | undefined {
+  const n = Number(value)
+  return Number.isInteger(n) && n > 0 && n < 65536 ? n : undefined
 }
 
 function flagValue(argv: readonly string[], name: string): string | undefined {
@@ -147,7 +158,10 @@ export async function runAll(o: RunAllOptions): Promise<number> {
   const discover =
     o.discover ?? ((pool, domain) => discoverEndpoints(pool, domain))
   const noOpen = o.argv.includes('--no-open')
-  const port = Number(flagValue(o.argv, '--port')) || undefined
+  const port =
+    parsePort(flagValue(o.argv, '--port')) ??
+    parsePort(env.PROBE_REDIRECT_PORT) ??
+    DEFAULT_REDIRECT_PORT
   const redirectHost =
     env.PROBE_REDIRECT_HOST === '127.0.0.1' ? '127.0.0.1' : 'localhost'
 
@@ -247,6 +261,21 @@ export async function runAll(o: RunAllOptions): Promise<number> {
       const message = error instanceof Error ? error.message : 'probe failed'
       o.err(`Probe ${n} failed: ${scrub(message, secrets)}\n`)
     }
+  }
+
+  // A created but unarchived throwaway form needs manual cleanup.
+  if (
+    results.some(
+      (r) =>
+        r.probe === 6 &&
+        r.title === 'Archive throwaway form' &&
+        !(r.status !== null && r.status >= 200 && r.status < 300),
+    )
+  ) {
+    failed = true
+    o.err(
+      'Probe 6 left a TEST-probe-* form that was not archived. Archive it manually.\n',
+    )
   }
 
   if (o.reportPath && results.length > 0) {

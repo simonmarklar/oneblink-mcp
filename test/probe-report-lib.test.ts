@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ProbeResult } from '../scripts/probe-lib.js'
 import {
   buildReportBlock,
+  deriveSummary,
   REPORT_END,
   REPORT_START,
   replaceReportBlock,
@@ -87,5 +88,27 @@ describe('replaceReportBlock', () => {
     const crlf = doc.replace(/\n/g, '\r\n')
     const out = replaceReportBlock(crlf, block)
     expect(out).not.toMatch(/[^\r]\n/)
+  })
+})
+
+describe('deriveSummary with failed requests', () => {
+  it('reports inconclusive when a relevant status is null', () => {
+    const lines = deriveSummary({
+      ...input,
+      results: [
+        { ...results[0], status: null } as ProbeResult,
+        {
+          probe: 3,
+          title: 'Submission data',
+          request: 'GET /submissions/1',
+          tokenType: 'access',
+          status: null,
+          conclusion: 'no response',
+        },
+      ],
+    })
+    const text = lines.join('\n')
+    expect(text).toContain('(stop all later tasks if yes): inconclusive')
+    expect(text).toContain('(task 10 runs only if yes): inconclusive')
   })
 })
