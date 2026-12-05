@@ -6,3 +6,5 @@ coverage
 !eslint.config.mjs
 *.d.ts
 
+
+.env.probe

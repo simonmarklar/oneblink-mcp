@@ -3,3 +3,4 @@ cdk.out
 dist
 coverage
 package-lock.json
+.env.probe.example

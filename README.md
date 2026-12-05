@@ -40,6 +40,49 @@ The server is an OAuth resource server for the OneBlink LCS Cognito user pool. I
 
 The target account and region come from `CDK_DEFAULT_ACCOUNT` and `CDK_DEFAULT_REGION`, which the CDK CLI sets from your active AWS credentials.
 
+## Running the probes
+
+The probes check whether the OneBlink API accepts the Cognito tokens this server would forward (see [docs/probe-report.md](docs/probe-report.md)). The scripts are TypeScript run by `tsx`, so they behave the same in PowerShell, cmd and bash.
+
+Prerequisites: `npm ci`, a Cognito app client for the Console/LCS with a loopback callback URL, and this server's own app client (listed in `allowedClientIds` in `cdk.json`). The AWS CLI is optional and only used to look up stack outputs.
+
+1. `npm run probe:setup` discovers the user pool and client IDs from `cdk.json`, asks for the rest (Enter skips optional values) and writes `.env.probe`. Use `npm run probe:setup -- --yes` to accept existing values without prompts.
+2. `npm run probe:all` logs in through your browser (Authorization Code with PKCE), runs probes 1 to 5, prints each result and updates the block between the `probe-results` markers in `docs/probe-report.md`.
+
+Flags go after `--`:
+
+| Flag              | Effect                                                        |
+| ----------------- | ------------------------------------------------------------- |
+| `--probes 1,2,3`  | Run only these probes                                         |
+| `--approve-write` | Also run Probe 6 (writes a throwaway `TEST-` form). See below |
+| `--no-report`     | Do not update `docs/probe-report.md`                          |
+| `--no-open`       | Print the login URL without opening a browser                 |
+| `--port 8123`     | Use a fixed loopback port instead of a random one             |
+
+The command is the same in every shell:
+
+```
+npm run probe:all -- --probes 1,4 --no-report
+```
+
+Where things are stored:
+
+- `.env.probe` (git-ignored) holds identifiers only: API origin, pool ID, client IDs, environment, form and submission IDs. See `.env.probe.example` for every variable.
+- Tokens exist only in memory during a run. They are never printed, logged or written to disk. Only non-secret claims (`token_use`, `client_id`, `aud`, `exp`) are shown to help diagnose a 401.
+- Real environment variables override `.env.probe`. Setting `PROBE_ACCESS_TOKEN`, `PROBE_ID_TOKEN` or `PROBE_APP_ACCESS_TOKEN` skips the matching login. PowerShell: `$env:PROBE_ACCESS_TOKEN = '...'`. bash: `export PROBE_ACCESS_TOKEN=...`.
+- If login fails in an interactive terminal, the script offers a hidden prompt to paste a token.
+
+Callback URL requirement: the app client must have the exact loopback redirect URI registered, for example `http://localhost:<port>/callback`. The runbook says Cognito accepts loopback URLs with any port. Set `PROBE_REDIRECT_HOST` to `127.0.0.1` if that is the host you registered.
+
+Probe 6 writes to the live API. It runs only with `--approve-write`, and only after the maintainer has explicitly approved it. Without the flag `probe:all` prints that it was skipped.
+
+Troubleshooting:
+
+- `redirect_mismatch`: the callback URL is not registered on the app client with this host and path.
+- No `authorization_endpoint` in discovery: set `PROBE_COGNITO_DOMAIN` to the pool's hosted domain.
+- A 401 from the API is a valid finding (the API rejected the token). Check the printed claims against what the API expects.
+- `aws` not found: harmless. Stack outputs are optional.
+
 ## Run locally and connect Kiro
 
 The local server (`src/local.ts`) listens on `127.0.0.1` only and skips Cognito. It accepts one shared secret, `LOCAL_MCP_TOKEN` (at least 16 characters), as the bearer token. It is for development only and is not part of the deployed stack.
