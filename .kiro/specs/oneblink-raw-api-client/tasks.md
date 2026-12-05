@@ -13,8 +13,8 @@ Gates:
 
 ## Tasks
 
-- [ ] 1. Probe harness and report template
-  - [ ] 1.1 Create the probe harness script `scripts/probe.ts`
+- [x] 1. Probe harness and report template
+  - [x] 1.1 Create the probe harness script `scripts/probe.ts`
     - Read the access token and ID token from environment variables supplied by the maintainer. Never print, log or write token values.
     - Implement Probes 1 to 5 as read-only requests against the configured API origin. Probe 1: `GET /organisations` with access and ID token. Probe 2: `GET /v2/forms?limit=1` for each token type. Probe 3: `GET /form-submission-meta` and `GET /storage/forms/{formId}/submissions/{submissionId}`. Probe 4: the same calls with a token from the MCP server's own app client. Probe 5: a request for another organisation's forms.
     - Implement Probe 6 (write to a throwaway `TEST-` form, then archive it) behind an explicit approval flag. Refuse to run without it.
@@ -22,12 +22,12 @@ Gates:
     - Add an npm script to run the harness.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 14.4_
 
-  - [ ] 1.2 Create the Probe_Report template `docs/probe-report.md`
+  - [x] 1.2 Create the Probe_Report template `docs/probe-report.md`
     - Record decisions D1 to D4 with decision dates, the D1 conflict with the passthrough restriction in `docs/auth-findings.md`, and the assumption that the OneBlink API is a resource the Caller_Token was issued for.
     - Add a section per probe (1 to 6) with fields for status, token type and conclusion, plus a `Scoping_Enforced` field and a Probe 6 approval and archive record.
     - _Requirements: 1.1, 1.2, 1.3, 2.6, 3.1, 14.4_
 
-  - [ ]* 1.3 Write unit tests for the harness helpers
+  - [x]* 1.3 Write unit tests for the harness helpers
     - Test that the report formatter never emits a token value and that Probe 6 refuses to run without the approval flag.
     - _Requirements: 2.3, 2.5_
 
