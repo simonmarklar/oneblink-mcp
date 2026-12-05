@@ -11,7 +11,8 @@
     "synth": "cdk synth",
     "deploy": "cdk deploy",
     "verify": "npm run build && npm run lint && npm run format:check && npm test && npm run synth",
-    "local": "tsx src/local.ts"
+    "local": "tsx src/local.ts",
+    "probe": "tsx scripts/probe.ts"
   },
   "license": "UNLICENSED",
   "type": "module",
